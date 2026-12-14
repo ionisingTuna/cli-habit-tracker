@@ -6,14 +6,11 @@ import json
 import typer
 from pathlib import Path
 from datetime import datetime, timedelta
-from typing import Optional, List
+from typing import Optional
 from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
 from rich import box
-import schedule
-import time
-import threading
 
 app = typer.Typer(help="Track your daily habits and build streaks")
 console = Console(force_terminal=True, legacy_windows=False)
