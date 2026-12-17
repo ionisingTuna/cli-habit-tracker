@@ -6,7 +6,7 @@ import json
 import typer
 from pathlib import Path
 from datetime import datetime, timedelta
-from typing import Optional
+from typing import Any, Dict, List, Optional, Tuple
 from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
@@ -19,22 +19,23 @@ DATA_FILE = Path.home() / ".habit_tracker_data.json"
 
 
 class HabitTracker:
-    def __init__(self):
-        self.data = self.load_data()
+    def __init__(self) -> None:
+        self.data: Dict[str, Any] = self.load_data()
 
-    def load_data(self) -> dict:
+    def load_data(self) -> Dict[str, Any]:
         """Load habit data from JSON file"""
         if DATA_FILE.exists():
             with open(DATA_FILE, 'r') as f:
-                return json.load(f)
+                data: Dict[str, Any] = json.load(f)
+                return data
         return {"habits": {}, "reminders": {}}
 
-    def save_data(self):
+    def save_data(self) -> None:
         """Save habit data to JSON file"""
         with open(DATA_FILE, 'w') as f:
             json.dump(self.data, f, indent=2)
 
-    def add_habit(self, name: str, description: str = ""):
+    def add_habit(self, name: str, description: str = "") -> Tuple[bool, str]:
         """Add a new habit"""
         if name in self.data["habits"]:
             return False, "Habit already exists"
@@ -49,7 +50,7 @@ class HabitTracker:
         self.save_data()
         return True, f"Habit '{name}' added successfully"
 
-    def remove_habit(self, name: str):
+    def remove_habit(self, name: str) -> Tuple[bool, str]:
         """Remove a habit"""
         if name not in self.data["habits"]:
             return False, "Habit not found"
@@ -60,7 +61,7 @@ class HabitTracker:
         self.save_data()
         return True, f"Habit '{name}' removed successfully"
 
-    def mark_done(self, name: str, date: Optional[str] = None):
+    def mark_done(self, name: str, date: Optional[str] = None) -> Tuple[bool, str]:
         """Mark a habit as done for a specific date"""
         if name not in self.data["habits"]:
             return False, "Habit not found"
@@ -79,7 +80,7 @@ class HabitTracker:
         self.save_data()
         return True, f"Habit '{name}' marked as done for {date}"
 
-    def unmark_done(self, name: str, date: Optional[str] = None):
+    def unmark_done(self, name: str, date: Optional[str] = None) -> Tuple[bool, str]:
         """Unmark a habit for a specific date"""
         if name not in self.data["habits"]:
             return False, "Habit not found"
@@ -97,7 +98,7 @@ class HabitTracker:
         self.save_data()
         return True, f"Habit '{name}' unmarked for {date}"
 
-    def _update_streaks(self, name: str):
+    def _update_streaks(self, name: str) -> None:
         """Calculate and update current and longest streaks"""
         habit = self.data["habits"][name]
         completions = [datetime.fromisoformat(d).date() for d in habit["completions"]]
@@ -143,11 +144,12 @@ class HabitTracker:
         habit["current_streak"] = current_streak
         habit["longest_streak"] = longest_streak
 
-    def get_habits(self) -> dict:
+    def get_habits(self) -> Dict[str, Any]:
         """Get all habits"""
-        return self.data["habits"]
+        habits: Dict[str, Any] = self.data["habits"]
+        return habits
 
-    def get_habit_stats(self, name: str) -> Optional[dict]:
+    def get_habit_stats(self, name: str) -> Optional[Dict[str, Any]]:
         """Get statistics for a specific habit"""
         if name not in self.data["habits"]:
             return None
@@ -184,7 +186,7 @@ class HabitTracker:
             "last_completed": completions[-1] if completions else None
         }
 
-    def set_reminder(self, name: str, time_str: str):
+    def set_reminder(self, name: str, time_str: str) -> Tuple[bool, str]:
         """Set a reminder time for a habit"""
         if name not in self.data["habits"]:
             return False, "Habit not found"
@@ -198,9 +200,10 @@ class HabitTracker:
         self.save_data()
         return True, f"Reminder set for '{name}' at {time_str}"
 
-    def get_reminders(self) -> dict:
+    def get_reminders(self) -> Dict[str, str]:
         """Get all reminders"""
-        return self.data["reminders"]
+        reminders: Dict[str, str] = self.data["reminders"]
+        return reminders
 
 
 tracker = HabitTracker()
@@ -210,7 +213,7 @@ tracker = HabitTracker()
 def add(
     name: str,
     description: str = typer.Option("", "--description", "-d", help="Description of the habit")
-):
+) -> None:
     """Add a new habit to track"""
     success, message = tracker.add_habit(name, description)
     if success:
@@ -220,7 +223,7 @@ def add(
 
 
 @app.command()
-def remove(name: str):
+def remove(name: str) -> None:
     """Remove a habit"""
     success, message = tracker.remove_habit(name)
     if success:
@@ -233,7 +236,7 @@ def remove(name: str):
 def done(
     name: str,
     date: Optional[str] = typer.Option(None, "--date", "-d", help="Date (YYYY-MM-DD), defaults to today")
-):
+) -> None:
     """Mark a habit as done"""
     success, message = tracker.mark_done(name, date)
     if success:
@@ -252,7 +255,7 @@ def done(
 def undone(
     name: str,
     date: Optional[str] = typer.Option(None, "--date", "-d", help="Date (YYYY-MM-DD), defaults to today")
-):
+) -> None:
     """Unmark a habit"""
     success, message = tracker.unmark_done(name, date)
     if success:
@@ -262,7 +265,7 @@ def undone(
 
 
 @app.command()
-def list():
+def list() -> None:
     """List all habits with today's status"""
     habits = tracker.get_habits()
 
@@ -302,7 +305,7 @@ def list():
 
 
 @app.command()
-def stats(name: str):
+def stats(name: str) -> None:
     """Show detailed statistics for a habit"""
     stats = tracker.get_habit_stats(name)
 
@@ -331,7 +334,7 @@ def stats(name: str):
 def history(
     name: str,
     days: int = typer.Option(30, "--days", "-n", help="Number of days to show")
-):
+) -> None:
     """Show completion history for a habit"""
     if name not in tracker.data["habits"]:
         console.print(f"[red]x[/red] Habit '{name}' not found")
@@ -362,7 +365,7 @@ def history(
 def remind(
     name: str,
     time: str
-):
+) -> None:
     """Set a reminder for a habit (time in HH:MM format, e.g., 09:00)"""
     success, message = tracker.set_reminder(name, time)
     if success:
@@ -373,7 +376,7 @@ def remind(
 
 
 @app.command()
-def today():
+def today() -> None:
     """Show quick summary for today"""
     habits = tracker.get_habits()
 
