@@ -125,3 +125,23 @@ habit-tracker stats "Exercise"
 ## License
 
 MIT License
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Terminal arguments"] --> B["Typer commands in habit_tracker.py"]
+    B --> C["HabitTracker: habits, completions and reminders"]
+    C <-->|"Load and save"| D["JSON in your home folder"]
+    C --> E["Rich: display status and history"]
+```
+
+## Local setup
+
+```mermaid
+flowchart TD
+    A["Python virtual environment"] --> B["pip install -r requirements.txt"]
+    B --> C["python habit_tracker.py --help"]
+    B --> D["Optional: pip install -e ."]
+    D --> E["habit-tracker command"]
+```
