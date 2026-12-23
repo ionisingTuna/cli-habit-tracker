@@ -2,6 +2,8 @@
 
 A beautiful and powerful command-line habit tracker to help you build and maintain daily habits with streak tracking, statistics, and reminders.
 
+[Watch the 8 second promo](promo/promo.mp4)
+
 ## Screenshots
 
 ![Habit Tracker terminal output with two completed habits and one still to do](./today-summary.png)
